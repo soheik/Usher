@@ -3,12 +3,18 @@
 Usher is a macOS app for viewing and changing default file associations.
 It helps you see which app is assigned to each file type and update those defaults quickly.
 
+## Screenshot
+
+<p align="center">
+  <img src="./assets/screenshot-main.png" alt="Usher screenshot" width="750">
+</p>
+
 ## Install
 
-\```bash
+```bash
 brew tap soheik/tap
 brew install --cask usher
-\```
+```
 
 ## Features
 - Browse file extensions by category
