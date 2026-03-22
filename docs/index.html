@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Usher — Every file opens in your app of choice</title>
+        <meta
+            name="description"
+            content="Usher is a macOS utility that puts you in control of your default file associations. Browse by file type or by app, and change them in seconds."
+        />
+        <meta
+            property="og:title"
+            content="Usher — Every file opens in your app of choice"
+        />
+        <meta
+            property="og:description"
+            content="Take control of which app opens every file type on your Mac."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://soheik.github.io/Usher/" />
+        <meta property="og:image" content="https://soheik.github.io/Usher/og-image.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:site_name" content="Usher" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Usher — Every file opens in your app of choice" />
+        <meta name="twitter:description" content="Take control of which app opens every file type on your Mac." />
+        <meta name="twitter:image" content="https://soheik.github.io/Usher/og-image.png" />
+        <link rel="canonical" href="https://soheik.github.io/Usher/" />
+        <style>
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            :root {
+                --blue: #3380ff;
+                --blue-dk: #0044cc;
+                --blue-lt: #1a66ff;
+                --bg: #f5f5f7;
+                --bg-card: #ffffff;
+                --text: #1d1d1f;
+                --muted: #6e6e73;
+                --border: rgba(0, 0, 0, 0.08);
+                --shadow:
+                    0 2px 20px rgba(0, 0, 0, 0.07),
+                    0 1px 4px rgba(0, 0, 0, 0.05);
+                --shadow-lg:
+                    0 20px 60px rgba(0, 0, 0, 0.12),
+                    0 4px 16px rgba(0, 0, 0, 0.08);
+            }
+
+            body {
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "SF Pro Display",
+                    "SF Pro Text", system-ui, sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                line-height: 1.5;
+                -webkit-font-smoothing: antialiased;
+            }
+
+            /* ── NAV ── */
+            nav {
+                position: sticky;
+                top: 0;
+                z-index: 100;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 5vw;
+                height: 52px;
+                background: rgba(245, 245, 247, 0.85);
+                backdrop-filter: blur(20px) saturate(180%);
+                -webkit-backdrop-filter: blur(20px) saturate(180%);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .nav-brand {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 600;
+                font-size: 15px;
+                color: var(--text);
+                text-decoration: none;
+            }
+
+            .nav-icon {
+                width: 26px;
+                height: 26px;
+                border-radius: 6px;
+            }
+
+            nav a.btn-nav {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: var(--blue);
+                color: #fff;
+                font-size: 13px;
+                font-weight: 600;
+                padding: 7px 16px;
+                border-radius: 20px;
+                text-decoration: none;
+                transition:
+                    background 0.15s,
+                    transform 0.1s;
+            }
+
+            nav a.btn-nav:hover {
+                background: var(--blue-dk);
+                transform: translateY(-1px);
+            }
+
+            .nav-right {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .lang-toggle {
+                background: none;
+                border: 1.5px solid var(--border);
+                border-radius: 20px;
+                padding: 5px 12px;
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--muted);
+                cursor: pointer;
+                font-family: inherit;
+                transition:
+                    border-color 0.15s,
+                    color 0.15s;
+            }
+            .lang-toggle:hover {
+                border-color: var(--blue);
+                color: var(--blue);
+            }
+
+            /* ── HERO ── */
+            .hero {
+                text-align: center;
+                padding: 80px 5vw 60px;
+            }
+
+            .hero-eyebrow {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--blue);
+                background: rgba(51, 128, 255, 0.1);
+                padding: 4px 12px;
+                border-radius: 20px;
+                margin-bottom: 24px;
+                letter-spacing: 0.01em;
+            }
+
+            .hero h1 {
+                font-size: clamp(36px, 6vw, 64px);
+                font-weight: 700;
+                letter-spacing: -0.03em;
+                line-height: 1.08;
+                max-width: 700px;
+                margin: 0 auto 20px;
+                color: var(--text);
+            }
+
+            .hero h1 span {
+                color: var(--blue);
+            }
+
+            .hero p {
+                font-size: clamp(16px, 2vw, 20px);
+                color: var(--muted);
+                max-width: 520px;
+                margin: 0 auto 40px;
+                line-height: 1.6;
+                font-weight: 400;
+            }
+
+            .hero-actions {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 16px;
+                flex-wrap: wrap;
+                margin-bottom: 64px;
+            }
+
+            .btn-primary {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                background: var(--blue);
+                color: #fff;
+                font-size: 16px;
+                font-weight: 600;
+                padding: 14px 28px;
+                border-radius: 14px;
+                text-decoration: none;
+                transition:
+                    background 0.15s,
+                    transform 0.12s,
+                    box-shadow 0.15s;
+                box-shadow: 0 4px 14px rgba(51, 128, 255, 0.35);
+            }
+
+            .btn-primary:hover {
+                background: var(--blue-dk);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(51, 128, 255, 0.45);
+            }
+
+            .btn-secondary {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                color: var(--blue);
+                font-size: 15px;
+                font-weight: 500;
+                text-decoration: none;
+                padding: 13px 20px;
+                border-radius: 14px;
+                border: 1.5px solid rgba(51, 128, 255, 0.3);
+                transition:
+                    border-color 0.15s,
+                    background 0.15s;
+            }
+
+            .btn-secondary:hover {
+                border-color: var(--blue);
+                background: rgba(51, 128, 255, 0.05);
+            }
+
+            .macos-badge {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 13px;
+                color: var(--muted);
+                justify-content: center;
+                margin-top: -16px;
+                margin-bottom: 40px;
+            }
+
+            /* ── APP WINDOW MOCKUP ── */
+            .window-wrapper {
+                max-width: 780px;
+                margin: 0 auto;
+                perspective: 1200px;
+            }
+
+            .window {
+                background: #fff;
+                border-radius: 14px;
+                box-shadow: var(--shadow-lg);
+                overflow: hidden;
+                transform: rotateX(2deg) rotateY(-1deg);
+                transition: transform 0.4s ease;
+            }
+
+            .window:hover {
+                transform: rotateX(0deg) rotateY(0deg);
+            }
+
+            /* ── FEATURES ── */
+            .features {
+                padding: 80px 5vw;
+            }
+
+            .section-label {
+                text-align: center;
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--blue);
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                margin-bottom: 12px;
+            }
+
+            .section-title {
+                text-align: center;
+                font-size: clamp(28px, 4vw, 42px);
+                font-weight: 700;
+                letter-spacing: -0.025em;
+                line-height: 1.15;
+                margin-bottom: 48px;
+            }
+
+            .features-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 20px;
+                max-width: 900px;
+                margin: 0 auto;
+            }
+
+            .feature-card {
+                background: var(--bg-card);
+                border-radius: 18px;
+                padding: 32px 28px;
+                border: 1px solid var(--border);
+                box-shadow: var(--shadow);
+                transition:
+                    transform 0.2s,
+                    box-shadow 0.2s;
+            }
+
+            .feature-card:hover {
+                transform: translateY(-3px);
+                box-shadow: var(--shadow-lg);
+            }
+
+            .feature-icon {
+                width: 48px;
+                height: 48px;
+                border-radius: 14px;
+                background: linear-gradient(
+                    135deg,
+                    rgba(51, 128, 255, 0.15),
+                    rgba(51, 128, 255, 0.06)
+                );
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 20px;
+                font-size: 22px;
+            }
+
+            .feature-card h3 {
+                font-size: 18px;
+                font-weight: 600;
+                letter-spacing: -0.015em;
+                margin-bottom: 8px;
+            }
+
+            .feature-card p {
+                font-size: 15px;
+                color: var(--muted);
+                line-height: 1.6;
+            }
+
+            /* ── HOW IT WORKS ── */
+            .how {
+                background: linear-gradient(160deg, #0a0a0a 0%, #1a1a2e 100%);
+                padding: 80px 5vw;
+                color: #fff;
+            }
+
+            .how .section-label {
+                color: #7eb3ff;
+            }
+
+            .how .section-title {
+                color: #fff;
+            }
+
+            .steps {
+                display: flex;
+                gap: 0;
+                max-width: 800px;
+                margin: 0 auto;
+                position: relative;
+            }
+
+            .steps::before {
+                content: "";
+                position: absolute;
+                top: 28px;
+                left: calc(16.666% + 0px);
+                right: calc(16.666% + 0px);
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    rgba(51, 128, 255, 0.5),
+                    rgba(51, 128, 255, 0.5)
+                );
+            }
+
+            .step {
+                flex: 1;
+                text-align: center;
+                padding: 0 16px;
+            }
+
+            .step-num {
+                width: 56px;
+                height: 56px;
+                background: var(--blue);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 20px;
+                font-weight: 700;
+                color: #fff;
+                margin: 0 auto 20px;
+                position: relative;
+                z-index: 1;
+                box-shadow: 0 0 0 4px rgba(51, 128, 255, 0.2);
+            }
+
+            .step h3 {
+                font-size: 17px;
+                font-weight: 600;
+                margin-bottom: 8px;
+                color: #fff;
+            }
+
+            .step p {
+                font-size: 14px;
+                color: rgba(255, 255, 255, 0.55);
+                line-height: 1.6;
+            }
+
+            /* ── DOWNLOAD ── */
+            .download {
+                padding: 80px 5vw;
+                text-align: center;
+            }
+
+            .download-card {
+                background: linear-gradient(135deg, #3380ff 0%, #0044cc 100%);
+                border-radius: 24px;
+                padding: 64px 40px;
+                max-width: 640px;
+                margin: 0 auto;
+                box-shadow: 0 20px 60px rgba(51, 128, 255, 0.3);
+                color: #fff;
+            }
+
+            .download-icon {
+                width: 80px;
+                height: 80px;
+                border-radius: 20px;
+                margin: 0 auto 24px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            }
+
+            .download-card h2 {
+                font-size: clamp(24px, 3.5vw, 36px);
+                font-weight: 700;
+                letter-spacing: -0.025em;
+                margin-bottom: 12px;
+            }
+
+            .download-card p {
+                font-size: 16px;
+                opacity: 0.8;
+                margin-bottom: 32px;
+                line-height: 1.6;
+            }
+
+            .btn-white {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                background: #fff;
+                color: var(--blue-dk);
+                font-size: 16px;
+                font-weight: 700;
+                padding: 14px 32px;
+                border-radius: 14px;
+                text-decoration: none;
+                transition:
+                    transform 0.12s,
+                    box-shadow 0.15s;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+
+            .btn-white:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            }
+
+            .download-meta {
+                margin-top: 16px;
+                font-size: 13px;
+                opacity: 0.65;
+            }
+
+            .brew-divider {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin: 24px 0 20px;
+                opacity: 0.45;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+            }
+            .brew-divider::before,
+            .brew-divider::after {
+                content: "";
+                flex: 1;
+                height: 1px;
+                background: rgba(255, 255, 255, 0.4);
+            }
+
+            .brew-block {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                background: rgba(0, 0, 0, 0.25);
+                border-radius: 10px;
+                padding: 12px 18px;
+                max-width: 360px;
+                margin: 0 auto;
+                cursor: pointer;
+                transition: background 0.15s;
+            }
+            .brew-block:hover { background: rgba(0, 0, 0, 0.35); }
+
+            .brew-block code {
+                font-family: "SF Mono", "Menlo", monospace;
+                font-size: 13px;
+                color: rgba(255, 255, 255, 0.9);
+                flex: 1;
+                text-align: left;
+                white-space: pre-line;
+            }
+
+            .brew-copy {
+                font-size: 11px;
+                color: rgba(255, 255, 255, 0.5);
+                white-space: nowrap;
+                transition: color 0.15s;
+            }
+            .brew-block:hover .brew-copy { color: rgba(255, 255, 255, 0.9); }
+
+            /* ── FOOTER ── */
+            footer {
+                border-top: 1px solid var(--border);
+                padding: 32px 5vw;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .footer-brand {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 600;
+                font-size: 14px;
+                color: var(--text);
+                text-decoration: none;
+            }
+
+            footer p {
+                font-size: 13px;
+                color: var(--muted);
+            }
+
+            .footer-github {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--muted);
+                text-decoration: none;
+                transition: color 0.15s;
+            }
+            .footer-github:hover { color: var(--text); }
+
+            /* ── RESPONSIVE ── */
+            @media (max-width: 600px) {
+                .steps {
+                    flex-direction: column;
+                    gap: 32px;
+                }
+                .steps::before {
+                    display: none;
+                }
+                .window {
+                    transform: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- NAV -->
+        <nav>
+            <a href="#" class="nav-brand">
+                <img src="icon.png" class="nav-icon" alt="Usher icon" />
+                Usher
+            </a>
+            <div class="nav-right">
+                <button class="lang-toggle" id="langToggle">日本語</button>
+                <a href="#download" class="btn-nav">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                        <path
+                            d="M8 1v9M4 7l4 4 4-4M2 13h12"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                    <span data-i18n="nav_download">Download</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-eyebrow">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                    <rect
+                        x="1"
+                        y="1"
+                        width="14"
+                        height="14"
+                        rx="3"
+                        fill="#3380FF"
+                        opacity=".2"
+                    />
+                    <path
+                        d="M4 8h8M8 4v8"
+                        stroke="#3380FF"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                    />
+                </svg>
+                <span data-i18n="hero_eyebrow">macOS Utility</span>
+            </div>
+            <h1 data-i18n-html="hero_h1">
+                Every file opens in <span>your app of choice</span>.<br />Every time.
+            </h1>
+            <p data-i18n="hero_p">
+                Stop hunting through System Settings. Usher gives you a clean,
+                fast way to manage all your file type associations — by category
+                or by app.
+            </p>
+            <div class="hero-actions">
+                <a href="#download" class="btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path
+                            d="M8 1v9M4 7l4 4 4-4M2 13h12"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                    <span data-i18n="hero_cta">Download Free</span>
+                </a>
+                <a
+                    href="#features"
+                    class="btn-secondary"
+                    data-i18n="hero_secondary"
+                    >See how it works</a
+                >
+            </div>
+            <p class="macos-badge">
+                <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 814 1000"
+                    fill="currentColor"
+                    style="opacity: 0.4"
+                >
+                    <path
+                        d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 790.7 0 663 0 541.8c0-207.5 135.4-317.3 269-317.3 70.1 0 128.4 46.4 172.5 46.4 42.8 0 109.3-49.1 189.5-49.1zM575.8 26.9c28.6-34.7 50.2-83.8 50.2-132.9 0-6.8-.6-13.7-1.9-19.2-47.6 1.9-104.3 31.9-138.4 71.9-26.5 30.5-51.4 79.3-51.4 129.1 0 7.5 1.3 15 1.9 17.5 3.2.6 8.4 1.3 13.7 1.3 42.9 0 96.9-28.6 126-67.7z"
+                    />
+                </svg>
+                <span data-i18n="hero_badge"
+                    >macOS 13 Ventura or later · Free</span
+                >
+            </p>
+
+            <!-- App screenshot -->
+            <div class="window-wrapper">
+                <img
+                    src="screenshot.png"
+                    alt="Usher app screenshot"
+                    style="
+                        width: 100%;
+                        border-radius: 14px;
+                        box-shadow: var(--shadow-lg);
+                        display: block;
+                    "
+                />
+            </div>
+        </section>
+
+        <!-- FEATURES -->
+        <section class="features" id="features">
+            <p class="section-label" data-i18n="feat_label">Features</p>
+            <h2 class="section-title" data-i18n="feat_title">
+                Your files, your rules.
+            </h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📁</div>
+                    <h3 data-i18n="feat1_h">Browse by Category</h3>
+                    <p data-i18n="feat1_p">
+                        Explore file types organized into Documents, Images,
+                        Video, Audio, Code, Web, and more — so you can find and
+                        change what you need fast.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🖥️</div>
+                    <h3 data-i18n="feat2_h">Browse by App</h3>
+                    <p data-i18n="feat2_p">
+                        See every file type an app currently handles. Perfect
+                        for when you're switching to a new app and want to hand
+                        off all its file types at once.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3 data-i18n="feat3_h">Bulk Actions</h3>
+                    <p data-i18n="feat3_p">
+                        Change the default app for an entire category or all of
+                        an app's file types in a single click. No more clicking
+                        through each extension one by one.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="how">
+            <p class="section-label" data-i18n="how_label">How it works</p>
+            <h2 class="section-title" data-i18n="how_title">
+                Simple as one, two, three.
+            </h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <h3 data-i18n="step1_h">Open Usher</h3>
+                    <p data-i18n="step1_p">
+                        Launch the app. Your file associations load instantly —
+                        no configuration needed.
+                    </p>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <h3 data-i18n="step2_h">Find your extension</h3>
+                    <p data-i18n="step2_p">
+                        Browse by category, by app, or search. Spot the
+                        association you want to change in seconds.
+                    </p>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <h3 data-i18n="step3_h">Pick your app</h3>
+                    <p data-i18n="step3_p">
+                        Click Change, choose from your installed apps, and done.
+                        macOS updates immediately.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DOWNLOAD -->
+        <section class="download" id="download">
+            <div class="download-card">
+                <img src="icon.png" class="download-icon" alt="Usher icon" />
+                <h2 data-i18n="dl_h">Take control of your files.</h2>
+                <p data-i18n="dl_p">
+                    Usher is free to download for macOS. No account, no
+                    subscription, no strings.
+                </p>
+                <a
+                    href="https://github.com/soheik/Usher/releases/download/v1.0.0/Usher-1.0.0.zip"
+                    class="btn-white"
+                >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path
+                            d="M8 1v9M4 7l4 4 4-4M2 13h12"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                    <span data-i18n="dl_btn">Download for macOS</span>
+                </a>
+                <p class="download-meta" data-i18n="dl_meta">
+                    Free · macOS 13+ · Version 1.0.0
+                </p>
+
+                <div class="brew-divider" data-i18n="brew_or">or</div>
+                <p style="font-size:12px;opacity:0.55;margin-bottom:8px;letter-spacing:0.04em;text-transform:uppercase;font-weight:600;" data-i18n="brew_label">Install via Homebrew</p>
+                <div class="brew-block" id="brewBlock" title="Click to copy">
+                    <code>brew tap soheik/tap<br>brew install --cask usher</code>
+                    <span class="brew-copy" id="brewCopy" data-i18n="brew_copy">Copy</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <a href="#" class="footer-brand">
+                <svg
+                    style="width: 20px; height: 20px; border-radius: 5px"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 1024 1024"
+                >
+                    <rect width="1024" height="1024" rx="224" fill="#F2F2F7" />
+                    <polygon
+                        points="512,192 696,304 512,368 328,304"
+                        fill="#3380FF"
+                    />
+                    <polygon
+                        points="328,304 512,368 512,640 328,528"
+                        fill="#0044CC"
+                    />
+                    <polygon
+                        points="696,304 512,368 512,640 696,528"
+                        fill="#1A66FF"
+                    />
+                </svg>
+                Usher
+            </a>
+            <p data-i18n="footer_copy">
+                © 2026 Usher. Made with care for Mac users.
+            </p>
+            <a href="https://github.com/soheik/Usher" class="footer-github" target="_blank" rel="noopener">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.341-3.369-1.341-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+                GitHub
+            </a>
+        </footer>
+
+        <script>
+            const i18n = {
+                en: {
+                    nav_download: "Download",
+                    hero_eyebrow: "macOS Utility",
+                    hero_h1:
+                        "Every file opens in <span>your app of choice</span>.<br>Every time.",
+                    hero_p: "Stop hunting through System Settings. Usher gives you a clean, fast way to manage all your file type associations — by category or by app.",
+                    hero_cta: "Download Free",
+                    hero_secondary: "See how it works",
+                    hero_badge: "macOS 13 Ventura or later · Free",
+                    feat_label: "Features",
+                    feat_title: "Your files, your rules.",
+                    feat1_h: "Browse by Category",
+                    feat1_p:
+                        "Explore file types organized into Documents, Images, Video, Audio, Code, Web, and more — so you can find and change what you need fast.",
+                    feat2_h: "Browse by App",
+                    feat2_p:
+                        "See every file type an app currently handles. Perfect for when you're switching to a new app and want to hand off all its file types at once.",
+                    feat3_h: "Bulk Actions",
+                    feat3_p:
+                        "Change the default app for an entire category or all of an app's file types in a single click. No more clicking through each extension one by one.",
+                    how_label: "How it works",
+                    how_title: "Simple as one, two, three.",
+                    step1_h: "Open Usher",
+                    step1_p:
+                        "Launch the app. Your file associations load instantly — no configuration needed.",
+                    step2_h: "Find your extension",
+                    step2_p:
+                        "Browse by category, by app, or search. Spot the association you want to change in seconds.",
+                    step3_h: "Pick your app",
+                    step3_p:
+                        "Click Change, choose from your installed apps, and done. macOS updates immediately.",
+                    dl_h: "Take control of your files.",
+                    dl_p: "Usher is free to download for macOS. No account, no subscription, no strings.",
+                    dl_btn: "Download for macOS",
+                    dl_meta: "Free · macOS 13+ · Version 1.0.0",
+                    brew_or: "or",
+                    brew_label: "Install via Homebrew",
+                    brew_copy: "Copy",
+                    brew_copied: "Copied!",
+                    footer_copy: "© 2026 Usher. Made with care for Mac users.",
+                },
+                ja: {
+                    nav_download: "ダウンロード",
+                    hero_eyebrow: "macOS ユーティリティ",
+                    hero_h1:
+                        "すべてのファイルが、<span>思い通りのアプリ</span>で開く。",
+                    hero_p: "ファイルごとに設定を繰り返す手間はもう不要。Usher はファイルの関連付けをカテゴリ別・アプリ別にまとめて管理できます。",
+                    hero_cta: "無料でダウンロード",
+                    hero_secondary: "使い方を見る",
+                    hero_badge: "macOS 13 Ventura 以降・無料",
+                    feat_label: "機能",
+                    feat_title: "ファイルのルールは、あなたが決める。",
+                    feat1_h: "カテゴリ別に表示",
+                    feat1_p:
+                        "ドキュメント・画像・動画・音声・コード・Web など、カテゴリ別に整理されたファイルタイプをすばやく見つけて変更できます。",
+                    feat2_h: "アプリ別に表示",
+                    feat2_p:
+                        "各アプリが対応しているファイルタイプを一覧表示。新しいアプリに乗り換える際に、関連付けをまとめて移行するのに最適です。",
+                    feat3_h: "まとめて変更",
+                    feat3_p:
+                        "カテゴリ全体、またはアプリのすべてのファイルタイプを1クリックで変更。ファイルごとに設定する手間がなくなります。",
+                    how_label: "使い方",
+                    how_title: "たった3ステップ。",
+                    step1_h: "Usher を起動",
+                    step1_p:
+                        "アプリを開くと、現在のファイル関連付けがすぐに表示されます。設定は不要です。",
+                    step2_h: "拡張子を探す",
+                    step2_p:
+                        "カテゴリ・アプリ・検索で絞り込み。変更したい関連付けをすぐに見つけられます。",
+                    step3_h: "アプリを選択",
+                    step3_p:
+                        "「変更」をクリックしてアプリを選ぶだけ。macOS にすぐ反映されます。",
+                    dl_h: "開くアプリの管理を、自分の手に。",
+                    dl_p: "Usher は macOS 向けの無料アプリです。アカウント不要、サブスクなし。",
+                    dl_btn: "macOS 用にダウンロード",
+                    dl_meta: "無料・macOS 13 以降・バージョン 1.0.0",
+                    brew_or: "または",
+                    brew_label: "Homebrew でインストール",
+                    brew_copy: "コピー",
+                    brew_copied: "コピーしました！",
+                    footer_copy:
+                        "© 2026 Usher. Mac ユーザーのために、丁寧につくりました。",
+                },
+            };
+
+            function applyLang(lang) {
+                const t = i18n[lang];
+                document.querySelectorAll("[data-i18n]").forEach((el) => {
+                    if (t[el.dataset.i18n] !== undefined)
+                        el.textContent = t[el.dataset.i18n];
+                });
+                document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+                    if (t[el.dataset.i18nHtml] !== undefined)
+                        el.innerHTML = t[el.dataset.i18nHtml];
+                });
+                document.getElementById("langToggle").textContent =
+                    lang === "en" ? "日本語" : "English";
+                document.documentElement.lang = lang;
+                localStorage.setItem("usher-lang", lang);
+            }
+
+            document.getElementById("brewBlock").addEventListener("click", function () {
+                navigator.clipboard.writeText("brew tap soheik/tap && brew install --cask usher").then(function () {
+                    const el = document.getElementById("brewCopy");
+                    const lang = localStorage.getItem("usher-lang") || "en";
+                    el.textContent = i18n[lang].brew_copied;
+                    setTimeout(function () {
+                        el.textContent = i18n[lang].brew_copy;
+                    }, 2000);
+                });
+            });
+
+            (function () {
+                const saved = localStorage.getItem("usher-lang");
+                const lang =
+                    saved ||
+                    (navigator.language.startsWith("ja") ? "ja" : "en");
+                applyLang(lang);
+                document
+                    .getElementById("langToggle")
+                    .addEventListener("click", function () {
+                        applyLang(
+                            localStorage.getItem("usher-lang") === "ja"
+                                ? "en"
+                                : "ja",
+                        );
+                    });
+            })();
+        </script>
+    </body>
+</html>
